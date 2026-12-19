@@ -25,6 +25,10 @@ button.s{padding:12px 16px;font-size:16px;border:0;border-radius:10px;background
 button.r{background:#dc2626;color:#fff}
 label{font-size:13px;color:#555;display:block;margin:10px 0 4px}
 .bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+#login{display:none;position:fixed;inset:0;background:#1f2937;z-index:20;align-items:center;justify-content:center;padding:20px}
+#login.on{display:flex}
+.lbox{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px}
+#lerr{color:#dc2626;font-size:14px;min-height:20px;margin-top:8px}
 </style></head><body>
 <header><div class="row">
 <input id="q" placeholder="Search by number or name..." autocomplete="off">
@@ -35,13 +39,22 @@ label{font-size:13px;color:#555;display:block;margin:10px 0 4px}
 <div class="bar">
 <button class="s" id="exp">Backup</button>
 <button class="s" id="imp">Restore backup</button>
+<button class="s" id="logout">Log out</button>
 <input type="file" id="file" accept=".json" hidden>
 </div>
 <button class="fab" id="add">+</button>
+<div id="login"><div class="lbox">
+<h2 style="margin:0 0 8px">Devriye</h2>
+<label>Email</label><input id="l_email" type="email" autocomplete="username">
+<label>Password</label><input id="l_pass" type="password" autocomplete="current-password">
+<div id="lerr"></div>
+<button class="s" id="loginBtn" style="width:100%;margin-top:8px;background:#16a34a;color:#fff">Log in</button>
+</div></div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,collection,onSnapshot,doc,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -143,12 +156,35 @@ const $ = id => document.getElementById(id);
 
 let places = [], ready = false;
 
-onSnapshot(col, snap => {
-  places = snap.docs.map(d => ({id: d.id, ...d.data()}));
-  ready = true;
-  $('seed').style.display = places.length ? 'none' : 'flex';
-  fillGroups(); render();
+const auth = getAuth(app);
+let unsub = null;
+onAuthStateChanged(auth, user => {
+  if (user) {
+    $('login').classList.remove('on');
+    if (unsub) unsub();
+    unsub = onSnapshot(col, snap => {
+      places = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      ready = true;
+      $('seed').style.display = places.length ? 'none' : 'flex';
+      fillGroups(); render();
+    }, err => console.error(err));
+  } else {
+    if (unsub) { unsub(); unsub = null; }
+    places = []; ready = false; render();
+    $('seed').style.display = 'none';
+    $('login').classList.add('on');
+  }
 });
+async function doLogin(){
+  $('lerr').textContent = '';
+  try {
+    await signInWithEmailAndPassword(auth, $('l_email').value.trim(), $('l_pass').value);
+    $('l_pass').value = '';
+  } catch(e) { $('lerr').textContent = 'Wrong email or password'; }
+}
+$('loginBtn').onclick = doLogin;
+$('l_pass').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+$('logout').onclick = () => signOut(auth);
 
 function fillGroups(){
   const cur = $('g').value;
