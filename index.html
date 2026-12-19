@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Devriye</title>
+<title>Patrola</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;color:#111;padding-bottom:80px}
@@ -44,7 +44,7 @@ label{font-size:13px;color:#555;display:block;margin:10px 0 4px}
 </div>
 <button class="fab" id="add">+</button>
 <div id="login"><div class="lbox">
-<h2 style="margin:0 0 8px">Devriye</h2>
+<h2 style="margin:0 0 8px">Patrola</h2>
 <label>Email</label><input id="l_email" type="email" autocomplete="username">
 <label>Password</label><input id="l_pass" type="password" autocomplete="current-password">
 <div id="lerr"></div>
@@ -263,7 +263,7 @@ $('seedBtn').onclick = async () => {
 $('exp').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(places,null,1)], {type:'application/json'}));
-  a.download = 'devriye-yedek.json'; a.click();
+  a.download = 'patrola-backup.json'; a.click();
 };
 $('imp').onclick = () => $('file').click();
 $('file').onchange = async e => {
